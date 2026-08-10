@@ -3,120 +3,224 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gmail-Based Chat Tool</title>
+    <title>Gmail Chat App</title>
     <style>
         body {
             font-family: Arial, sans-serif;
-            background-color: #f4f7f6;
+            background-color: #f0f2f5;
             margin: 0;
-            padding: 20px;
+            padding: 0;
             display: flex;
-            justify-content: center;
-            align-items: center;
             height: 100vh;
         }
-        .chat-container {
-            width: 100%;
-            max-width: 500px;
+        .sidebar {
+            width: 35%;
             background: #ffffff;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            border-right: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
         }
-        h2 {
-            text-align: center;
-            color: #333;
-        }
-        .form-group {
-            margin-bottom: 15px;
-        }
-        label {
-            display: block;
-            margin-bottom: 5px;
+        .sidebar-header {
+            padding: 15px;
+            background: #008069;
+            color: white;
             font-weight: bold;
-            color: #555;
+            font-size: 18px;
         }
-        input, textarea {
-            width: 100%;
+        .add-chat {
             padding: 10px;
+            background: #f6f6f6;
+            border-bottom: 1px solid #ddd;
+        }
+        .add-chat input {
+            width: calc(100% - 16px);
+            padding: 8px;
             border: 1px solid #ccc;
             border-radius: 4px;
-            box-sizing: border-box;
         }
-        button {
-            width: 100%;
+        .chat-list {
+            overflow-y: auto;
+            flex: 1;
+        }
+        .chat-item {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+        }
+        .chat-item:hover {
+            background: #f5f5f5;
+        }
+        .chat-item.active {
+            background: #e9edef;
+        }
+        .chat-window {
+            width: 65%;
+            display: flex;
+            flex-direction: column;
+            background: #efeae2;
+        }
+        .chat-header {
+            padding: 15px;
+            background: #f0f2f5;
+            border-bottom: 1px solid #ddd;
+            font-weight: bold;
+        }
+        .messages-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        .message {
+            max-width: 60%;
             padding: 10px;
-            background-color: #007bff;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            word-wrap: break-word;
+        }
+        .message.sent {
+            background: #d9fdd3;
+            align-self: flex-end;
+        }
+        .message.received {
+            background: #ffffff;
+            align-self: flex-start;
+        }
+        .chat-input-area {
+            padding: 10px;
+            background: #f0f2f5;
+            display: flex;
+            gap: 10px;
+        }
+        .chat-input-area input {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+        }
+        .chat-input-area button {
+            padding: 10px 20px;
+            background: #008069;
             color: white;
             border: none;
             border-radius: 4px;
-            font-size: 16px;
             cursor: pointer;
         }
-        button:hover {
-            background-color: #0056b3;
-        }
-        #status {
-            margin-top: 15px;
-            text-align: center;
-            font-weight: bold;
+        .no-chat {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            color: #777;
         }
     </style>
 </head>
 <body>
 
-    <div class="chat-container">
-        <h2>Gmail Account Chat Tool</h2>
-        
-        <div class="form-group">
-            <label for="senderEmail">Your Logged-in Gmail Address:</label>
-            <input type="email" id="senderEmail" placeholder="e.g., yourname@gmail.com" required>
+    <div class="sidebar">
+        <div class="sidebar-header">Gmail Chats</div>
+        <div class="add-chat">
+            <input type="email" id="newContactEmail" placeholder="+ Add New Email Address" onkeypress="handleNewChat(event)">
         </div>
-
-        <div class="form-group">
-            <label for="recipientEmail">Recipient's Gmail Address:</label>
-            <input type="email" id="recipientEmail" placeholder="e.g., friend@gmail.com" required>
+        <div class="chat-list" id="chatList">
+            <!-- Dynamic Chat List will appear here -->
         </div>
+    </div>
 
-        <div class="form-group">
-            <label for="messageText">Message:</label>
-            <textarea id="messageText" rows="4" placeholder="Type your message here..." required></textarea>
-        </div>
-
-        <button onclick="sendMessage()">Send Message</button>
-
-        <p id="status"></p>
+    <div class="chat-window" id="chatWindow">
+        <div class="no-chat">Select a chat or add a new email to start messaging</div>
     </div>
 
     <script>
-        function sendMessage() {
-            const sender = document.getElementById('senderEmail').value.trim();
-            const recipient = document.getElementById('recipientEmail').value.trim();
-            const message = document.getElementById('messageText').value.trim();
-            const status = document.getElementById('status');
+        let contacts = JSON.parse(localStorage.getItem('gmail_contacts')) || [];
+        let activeContact = null;
 
-            if (!sender || !recipient || !message) {
-                status.style.color = 'red';
-                status.innerText = 'Ella fields-um fill cheyyuka!';
-                return;
-            }
-
-            // Chrome browser session validation (Checking active logged-in context simulation)
-            status.style.color = 'blue';
-            status.innerText = 'Connecting to Gmail account session...';
-
-            setTimeout(() => {
-                // Creating a mailto / web-intent fallback or direct integration link via browser handler
-                const mailtoLink = `mailto:${recipient}?subject=Chat Message from ${sender}&body=${encodeURIComponent(message)}`;
-                
-                // Opening default client / web mail handler linked with Chrome profile
-                window.location.href = mailtoLink;
-
-                status.style.color = 'green';
-                status.innerText = 'Message intent triggered successfully via Chrome browser!';
-            }, 1000);
+        function renderChatList() {
+            const chatListEl = document.getElementById('chatList');
+            chatListEl.innerHTML = '';
+            
+            contacts.forEach((contact, index) => {
+                const div = document.createElement('div');
+                div.className = `chat-item ${activeContact === contact ? 'active' : ''}`;
+                div.innerText = contact;
+                div.onclick = () => selectContact(contact);
+                chatListEl.appendChild(div);
+            });
         }
-    </script>
 
+        function handleNewChat(event) {
+            if (event.key === 'Enter') {
+                const emailInput = document.getElementById('newContactEmail');
+                const email = emailInput.value.trim();
+                
+                if (email && !contacts.includes(email)) {
+                    contacts.push(email);
+                    localStorage.setItem('gmail_contacts', JSON.stringify(contacts));
+                    emailInput.value = '';
+                    renderChatList();
+                    selectContact(email);
+                }
+            }
+        }
+
+        function selectContact(email) {
+            activeContact = email;
+            renderChatList();
+            
+            const chatWindow = document.getElementById('chatWindow');
+            chatWindow.innerHTML = `
+                <div class="chat-header">Chat with: ${email}</div>
+                <div class="messages-area" id="messagesArea"></div>
+                <div class="chat-input-area">
+                    <input type="text" id="messageInput" placeholder="Type a message..." onkeypress="handleMessageInput(event)">
+                    <button onclick="sendMessage()">Send</button>
+                </div>
+            `;
+            loadMessages(email);
+        }
+
+        function loadMessages(email) {
+            const messagesArea = document.getElementById('messagesArea');
+            messagesArea.innerHTML = '';
+            let messages = JSON.parse(localStorage.getItem('msgs_' + email)) || [];
+            
+            messages.forEach(msg => {
+                const msgDiv = document.createElement('div');
+                msgDiv.className = `message ${msg.type}`;
+                msgDiv.innerText = msg.text;
+                messagesArea.appendChild(msgDiv);
+            });
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+
+        function handleMessageInput(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            
+            if (!text || !activeContact) return;
+
+            // Save message locally for simulation
+            let messages = JSON.parse(localStorage.getItem('msgs_' + activeContact)) || [];
+            messages.push({ type: 'sent', text: text });
+            localStorage.setItem('msgs_' + activeContact, JSON.stringify(messages));
+
+            input.value = '';
+            loadMessages(activeContact);
+
+            // Triggering mailto/Gmail intent via browser session
+            const mailtoLink = `mailto:${activeContact}?subject=Chat Message&body=${encodeURIComponent(text)}`;
+            window.open(mailtoLink, '_blank');
+        }
+
+        // Initial render
+        renderChatList();
+    </script>
 </body>
 </html>
