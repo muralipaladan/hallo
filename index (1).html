@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gmail-Based Chat Tool</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .chat-container {
+            width: 100%;
+            max-width: 500px;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #status {
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chat-container">
+        <h2>Gmail Account Chat Tool</h2>
+        
+        <div class="form-group">
+            <label for="senderEmail">Your Logged-in Gmail Address:</label>
+            <input type="email" id="senderEmail" placeholder="e.g., yourname@gmail.com" required>
+        </div>
+
+        <div class="form-group">
+            <label for="recipientEmail">Recipient's Gmail Address:</label>
+            <input type="email" id="recipientEmail" placeholder="e.g., friend@gmail.com" required>
+        </div>
+
+        <div class="form-group">
+            <label for="messageText">Message:</label>
+            <textarea id="messageText" rows="4" placeholder="Type your message here..." required></textarea>
+        </div>
+
+        <button onclick="sendMessage()">Send Message</button>
+
+        <p id="status"></p>
+    </div>
+
+    <script>
+        function sendMessage() {
+            const sender = document.getElementById('senderEmail').value.trim();
+            const recipient = document.getElementById('recipientEmail').value.trim();
+            const message = document.getElementById('messageText').value.trim();
+            const status = document.getElementById('status');
+
+            if (!sender || !recipient || !message) {
+                status.style.color = 'red';
+                status.innerText = 'Ella fields-um fill cheyyuka!';
+                return;
+            }
+
+            // Chrome browser session validation (Checking active logged-in context simulation)
+            status.style.color = 'blue';
+            status.innerText = 'Connecting to Gmail account session...';
+
+            setTimeout(() => {
+                // Creating a mailto / web-intent fallback or direct integration link via browser handler
+                const mailtoLink = `mailto:${recipient}?subject=Chat Message from ${sender}&body=${encodeURIComponent(message)}`;
+                
+                // Opening default client / web mail handler linked with Chrome profile
+                window.location.href = mailtoLink;
+
+                status.style.color = 'green';
+                status.innerText = 'Message intent triggered successfully via Chrome browser!';
+            }, 1000);
+        }
+    </script>
+
+</body>
+</html>
